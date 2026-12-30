@@ -135,10 +135,15 @@ jobs:
               }
           }
           EOF
-
       - name: Install Android SDK
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          MANAGER=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          if [ -z "$MANAGER" ]; then
+            echo "SDK Manager not found"
+            exit 1
+          fi
+          "$MANAGER" --sdk_root="$SDK" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build APK
         working-directory: android
